@@ -30,6 +30,10 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
 ]
 
+# Django's default ("same-origin") strips the Referer from the map's tile requests, and
+# OpenStreetMap's tile servers reject requests without one.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 ROOT_URLCONF = "fuelroute.urls"
 
 TEMPLATES = [
