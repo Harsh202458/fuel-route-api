@@ -20,7 +20,7 @@ python manage.py runserver
 - API: `GET http://127.0.0.1:8000/api/route/?start=New York, NY&finish=Los Angeles, CA`
 - Map: open the returned `map_url`, or go to http://127.0.0.1:8000/
 - Postman: import `postman/Fuel-Route-API.postman_collection.json`
-- Tests: `python manage.py test routing` (32 tests, offline). Lint: `ruff check .`
+- Tests: `python manage.py test routing` (39 tests, offline). Lint: `ruff check .`
 
 No API keys are needed. Routing uses the public OSRM server by default. If `ORS_API_KEY` is set in `.env`, it uses
 OpenRouteService instead (see `.env.example`).
@@ -128,7 +128,7 @@ routing/
   services/trip.py               orchestration + timings
   views.py serializers.py api_errors.py urls.py
   templates/routing/map.html     Leaflet map
-  tests/                         optimizer (LP-verified), services, API
+  tests/                         optimizer (LP-verified), services, routers (mocked), API
 data/                            fuel prices CSV, Census gazetteer, fallback geocodes
 postman/                         Postman collection
 ```
