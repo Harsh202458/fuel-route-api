@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "Fuel Route Optimizer API",
+    "description": "Cheapest fuel stops between two US locations (500 mi range, 10 MPG). Set baseUrl if not running on localhost:8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://127.0.0.1:8000" }],
+  "item": [
+    {
+      "name": "1. New York -> Los Angeles (GET)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "route", ""],
+          "query": [
+            { "key": "start", "value": "New York, NY" },
+            { "key": "finish", "value": "Los Angeles, CA" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "const b = pm.response.json();",
+          "pm.test('200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('at most one external routing call', () => pm.expect(b.meta.external_calls).to.be.at.most(1));",
+          "pm.test('gallons = miles / 10', () => pm.expect(b.total_gallons).to.be.closeTo(b.distance_miles / 10, 0.1));",
+          "pm.test('stops never more than 500 mi apart', () => {",
+          "  const m = [0, ...b.fuel_stops.map(s => s.mile_marker), b.distance_miles];",
+          "  for (let i = 1; i < m.length; i++) pm.expect(m[i] - m[i-1]).to.be.at.most(500.5);",
+          "});",
+          "console.log('Map:', b.map_url);"
+        ]}
+      }]
+    },
+    {
+      "name": "2. Chicago -> Houston (POST JSON, no geometry)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Houston, TX\",\n  \"include_route\": false\n}" },
+        "url": { "raw": "{{baseUrl}}/api/route/", "host": ["{{baseUrl}}"], "path": ["api", "route", ""] }
+      }
+    },
+    {
+      "name": "3. Seattle -> Miami, cheapest possible (stop_penalty=0)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"start\": \"Seattle, WA\",\n  \"finish\": \"Miami, FL\",\n  \"stop_penalty\": 0,\n  \"include_route\": false\n}" },
+        "url": { "raw": "{{baseUrl}}/api/route/", "host": ["{{baseUrl}}"], "path": ["api", "route", ""] }
+      }
+    },
+    {
+      "name": "4. Short trip with coordinates, full tank (no stop needed)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/route/?start=32.7767,-96.7970&finish=30.2672,-97.7431&start_full=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "route", ""],
+          "query": [
+            { "key": "start", "value": "32.7767,-96.7970" },
+            { "key": "finish", "value": "30.2672,-97.7431" },
+            { "key": "start_full", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Error: outside the USA (400)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/route/?start=Toronto, ON&finish=Dallas, TX",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "route", ""],
+          "query": [{ "key": "start", "value": "Toronto, ON" }, { "key": "finish", "value": "Dallas, TX" }]
+        }
+      }
+    },
+    {
+      "name": "6. Error: missing parameter (400)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/route/?start=Dallas, TX",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "route", ""],
+          "query": [{ "key": "start", "value": "Dallas, TX" }]
+        }
+      }
+    }
+  ]
+}
